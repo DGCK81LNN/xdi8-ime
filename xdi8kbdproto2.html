@@ -70,8 +70,8 @@ const _HTML = /*html*/ `\
       </button>
     </div>
     <div class="key-wrap key-fixed key-18" hidden>
-      <button class="key key-gray key-captsm key-symbolshift">
-        <div class="key-label"></div>
+      <button class="key key-gray key-symbolshift">
+        <div class="key-label key-label-small"></div>
       </button>
     </div>
     <div class="quarterpad"></div>
@@ -86,18 +86,19 @@ const _HTML = /*html*/ `\
   </div>
   <div class="row">
     <div class="key-wrap key-fixed key-14">
-      <button class="key key-gray key-captsm key-symbol">
-        <div class="key-label"></div>
+      <button class="key key-gray key-symbol">
+        <div class="key-label key-label-small"></div>
       </button>
     </div>
     <div class="key-wrap" id=xdi8kbd-key-space data-key=" ">
-      <button class="key key-captsm key-space">
-        <div class="key-label"></div>
+      <button class="key key-space">
+        <div class="key-label key-label-small key-label-textual" hidden></div>
       </button>
     </div>
     <div class="key-wrap key-fixed key-14">
-      <button class="key key-gray key-captsm key-enter">
-        <div class="key-label"></div>
+      <button class="key key-gray key-enter">
+        <div class="key-label key-label-symbolic">⮠</div>
+        <div class="key-label key-label-small key-label-textual" hidden></div>
       </button>
     </div>
   </div>
@@ -302,7 +303,7 @@ const _CSS = /*css*/ `
 .xdi8kbd[data-layout="2"] .key-printable .key-label { transform: translateY(-0.1875em) }
 
 /* 空格、换行、Symbol 键上的字 */
-.key-captsm { font-size: 1rem }
+.key-label-small { font-size: 1rem }
 
 /* 字符预览 */
 .balloon {
@@ -1065,8 +1066,8 @@ class EnterKey extends SingletonKey {
 }
 
 class SymbolKey extends SingletonKey {
-  static offText = ""
-  static onText = ""
+  static offText = ""
+  static onText = ""
 
   constructor($body, kbd) {
     super($body, kbd)
@@ -1229,6 +1230,7 @@ setTheme()
 <dd><ul>
 <li>添加了布局选择框，将默认的字母键盘布局改为“45 键”，之前的布局称为“聊天字母”布局，并重新添加了早期废案的“旧扩充聊天字母”布局。</li>
 <li>现在当文本框完全在视图内时，激活文本框不会自动将其滚动到页面顶部了。</li>
+<li>移除了空格键的文字，将回车键的文字改为图标，符号键的文字改为全小写。</li>
 </ul>
 <dt>2024-01-26
 <dd><ul>
