@@ -32,6 +32,14 @@ img {
 <body class=m-2>
 <h1><span lang=qdx></span>IME 软键盘原型（2号）演示</h1>
 <div class="my-2">
+<label for=selectLayout>字母键盘布局</label>
+<select id=selectLayout>
+<option value="flat">45 键</option>
+<option value="chat">聊天字母</option>
+<option value="chat-extended">旧扩充聊天字母</option>
+</select>
+</div>
+<div class="my-2">
 <textarea id=out class="form-control" placeholder="在此输入"></textarea>
 </div>
 <script>
@@ -225,6 +233,9 @@ const _CSS = /*css*/ `
 .halfpad { width: 5% }
 .quarterpad { width: 2.5% }
 
+.xdi8kbd-layout-flat .halfpad { width: /*4.166667%*/0 }
+.xdi8kbd-layout-flat .quarterpad { width: 0 }
+
 .key {
   flex: 1;
   margin: auto 0.1875rem;
@@ -367,19 +378,24 @@ function isPointInRect(rect, x, y) {
 /** @prop {?string | string[]} altgr */
 
 /**
- * @param {boolean} showExtLetters
+ * @param {"chat-extended" | "chat" | "flat"} layoutType
  * @returns {KeyDefinition[][][]}
  */
-function getLtrLayouts(showExtLetters) {
+function getLtrLayouts(layoutType) {
   function getShidinnLetter(i, cas) {
     return String.fromCharCode(0xe020 + i + ((i >> 4) << 5) + (cas << 4))
   }
 
   const chatAlphabet =
     "!bpmwjqxynzDsrHNldtgkh45vF7BcfuaoeEAYL62T83V1i" +
-    (showExtLetters ? "X9WPJURZO0KQGISMC" : "")
+    (layoutType === "chat-extended" ? "X9WPJURZO0KQGISMC" : "")
 
-  const lettersCA = [
+  const lettersCA = layoutType === "flat" ? [
+    [..."1234F678BTEH"],
+    [..."qwertyuiopN5"],
+    [..."asdfghjklDVL"],
+    [..."zxcvbnmAY"],
+  ] : [
     [..."1234567890"],
     [..."qwertyuiop"],
     [..."asdfghjkl"],
@@ -433,8 +449,9 @@ class Keyboard extends EventEmitter {
 
   /**
    * @param {Document} [$doc]
+   * @param {"chat-extended" | "chat" | "flat"} layoutType
    */
-  constructor($doc) {
+  constructor($doc, layoutType = "flat") {
     super()
 
     $doc = $doc || document
@@ -463,7 +480,7 @@ class Keyboard extends EventEmitter {
     this.symbol = new SymbolKey(this.$container.querySelector(".key-symbol"), this)
     this.symbolShift = new SymbolShiftKey(this.$container.querySelector(".key-symbolshift"), this)
 
-    this.layouts = getLtrLayouts()
+    this.setLayoutType(layoutType)
     this.symbolLayouts = [symbolLayout, symbolShiftLayout]
 
     this.closeBtn = new BarButton(this.$container.querySelector(".bar-btn-close"), this)
@@ -486,6 +503,14 @@ class Keyboard extends EventEmitter {
     // $padding should follow $container for convenience of css
     this.$shadow.appendChild(this.$padding)
     //this.update()
+  }
+
+  /**
+   * @param {"chat-extended" | "chat" | "flat"} layoutType
+   */
+  setLayoutType(layoutType) {
+    this.layouts = getLtrLayouts(layoutType)
+    this.$body.className = `xdi8kbd xdi8kbd-layout-${layoutType}`
   }
 
   show() {
@@ -1161,13 +1186,17 @@ $out.onfocus = $out.onclick = function () {
   setTimeout(() => {
     this.readOnly = false
     k.show()
-    this.scrollIntoView({ behavior: "smooth" })
+    this.scrollIntoViewIfNeeded({ behavior: "smooth" })
     working = false
   }, 0)
 }
 $out.onblur = function () {
   if (working) return
   k.hide()
+}
+
+document.getElementById("selectLayout").onchange = function () {
+  k.setLayoutType(this.value)
 }
 
 const dark = matchMedia("(prefers-color-scheme: dark)")
@@ -1185,8 +1214,8 @@ setTheme()
 <h2>说明</h2>
 <ul>
 <li><p>建议在手机上使用此软键盘。
-<li><p>本演示中的文本框会主动抑制系统软键盘的显示（已在 iOS 16 和安卓版 Chrome 中测试）。如果系统键盘仍然显示，欢迎向我反馈。
-<li><p>按住字母键向上或向下拖动来输入聊天字母为大写的希顶字母。
+<li><p>本演示中的文本框会主动抑制系统软键盘的显示（已在 iOS 16+ Safari、安卓 Chrome 和 Windows 11 Chrome 中测试）。如果系统键盘仍然显示，欢迎向我反馈。
+<li><p>在聊天字母布局中，按住字母键向上或向下拖动来输入以大写英文字母为聊天字母的希顶字母。
 <li><p>单击 Shift 键输入大写字母，双击输入中写字母，连点三次打开大写锁定。
 </p></li></ul><!--
 <h2>已知问题</h2>
@@ -1196,23 +1225,27 @@ setTheme()
 -->
 <h2>更改日志</h2>
 <dl>
-<dt>2022–10–19
+<dt>2026-01-16
 <dd><ul>
-<li><a href="https://dgck81lnn.github.io/xdi8-ime/xdi8kbdproto.html">原型机 1 号</a>发布。</li>
+<li>添加了布局选择框，将默认的字母键盘布局改为“45 键”，之前的布局称为“聊天字母”布局，并重新添加了早期废案的“旧扩充聊天字母”布局。</li>
+<li>现在当文本框完全在视图内时，激活文本框不会自动将其滚动到页面顶部了。</li>
 </ul>
-<dt>2022–11-06
+<dt>2024-01-26
 <dd><ul>
-<li>本页面发布。</li>
+<li>调整了键盘布局，见下图。浅红色为上下滑动对应键可输入的字符。<img src="images/layouts.jpg" title="修改前，键盘在字母模式和符号模式下都有 5 行键；修改后，符号模式下的键盘只有 4 行键，一些符号键被合并，且下标数字被移除了。"></li>
+<li>本页面现在会在系统的深色模式开启时自动切换为深色背景（之前只有键盘会变为深色）。</li>
 </ul>
 <dt>2023-11-06
 <dd><ul>
 <li>修复了希顶字体可能无法加载的问题。（此修复原本在 2023-07-25 完成，但忘记推送，导致一直未实装。）</li>
 </ul>
-</dl>
-<dt>2024-01-26
+<dt>2022–11-06
 <dd><ul>
-<li>调整了键盘布局，见下图。浅红色为上下滑动对应键可输入的字符。<img src="images/layouts.jpg" title="修改前，键盘在字母模式和符号模式下都有 5 行键；修改后，符号模式下的键盘只有 4 行键，一些符号键被合并，且下标数字被移除了。"></li>
-<li>本页面现在会在系统的深色模式开启时自动切换为深色背景（之前只有键盘会变为深色）。</li>
+<li>本页面发布。</li>
+</ul>
+<dt>2022–10–19
+<dd><ul>
+<li><a href="https://dgck81lnn.github.io/xdi8-ime/xdi8kbdproto.html">原型机 1 号</a>发布。</li>
 </ul>
 </dl>
 </article><hr>
