@@ -26,8 +26,6 @@ esbuild.build({
       collapseWhitespace: true,
       collapseInlineTagWhitespace: true,
       decodeEntities: true,
-      //removeAttributeQuotes: true,
-      removeComments: true,
       sortAttributes: true,
       sortClassName: true,
     }),
