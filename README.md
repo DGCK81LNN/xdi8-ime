@@ -9,6 +9,4 @@ var xdi8IME = new Xdi8IME()
 </script>
 ~~~
 
-Xdi8IME 还在开发中，您可以在 [Xdi8IME 预览页](https://dgck81lnn.github.io/xdi8-ime/)查看更多信息；关于本人的其他希顶相关作品，请见[本人的希顶维基用户页](https://wiki.xdi8.top/wiki/User:DGCK81LNN)。
-
-引流(?)：[DGCK81LNN/fairfax_xdpua](https://github.com/DGCK81LNN/fairfax_xdpua) — Fairfax字体 希顶字母PUA编码版
+Xdi8IME 正式版本还在开发中，您可以在[预览页](https://dgck81lnn.github.io/xdi8-ime/)体验 Xdi8IME 的技术性测试原型（源代码位于 [gh-pages 分支](https://github.com/DGCK81LNN/xdi8-ime/tree/gh-pages)）；关于本人的其他希顶相关作品，请见[我的希顶维基用户页](https://wiki.xdi8.top/wiki/User:DGCK81LNN)。
